@@ -1,539 +1,336 @@
-# CetusPQC Core
-
-[![Rust](https://img.shields.io/badge/rust-1.70+-orange.svg)](https://www.rust-lang.org)
-[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
-
-**مكتبة تشفير هجينة موحدة (Classical + Post-Quantum) مكتوبة بلغة C مع واجهة Rust آمنة**
-
----
-
-## 📋 نظرة عامة
-
-**CetusPQC Core** هي مكتبة تشفير حديثة تجمع بين خوارزميات التشفير الكلاسيكية (Elliptic Curve) وخوارزميات ما بعد الكم (Post-Quantum Cryptography) في واجهة موحدة ونظيفة.
-
-### ✨ المميزات الرئيسية
-
-| الميزة | الوصف |
-|---------|-------|
-| **Hybrid KEM** | دمج X25519/X448 مع ML-KEM-512/768/1024 و HQC |
-| **Hybrid Signatures** | دمج Ed25519/ECDSA مع ML-DSA-44/65/87, Falcon, SPHINCS+ |
-| **Key Manager** | إدارة مفاتيح مركزة مع تدوير تلقائي (Thread-Safe) |
-| **Hybrid CA** | سلطة إصدار شهادات هجينة (X.509 v3) |
-| **TLS Integration** | خطافات OpenSSL 3 + oqs-provider |
-| **Zero-Copy FFI** | واجهة C نظيفة مع Rust Safe Wrapper |
-| **Memory Safe** | إدارة ذاكرة يدوية دقيقة عبر Drop traits |
-
----
-
-## 🏗️ البنية المعمارية
-
-```
-cetuspqccore/
-├── include/                          # 8 Headers C
-│   ├── cetuspqccore.h               # Core API, Error codes, Version
-│   ├── cetuspqcconfig.h             # Config: paths, profiles, algorithms
-│   ├── cetuspqclog.h                # Logging API
-│   ├── cetuspqckem.h                # Hybrid KEM API
-│   ├── cetuspqcsig.h                # Hybrid Signature API
-│   ├── cetuspqckeys.h               # Key Manager & Rotation API
-│   ├── cetuspqcca.h                 # Hybrid CA API
-│   └── cetuspqctls.h                # TLS Hooks API
-│
-├── src/                              # 7 Source Files (C)
-│   ├── cetuspqc_version.c
-│   ├── cetuspqclog.c
-│   ├── cetuspqckem.c
-│   ├── cetuspqcsig.c
-│   ├── cetuspqckeys.c
-│   ├── cetuspqcca.c
-│   └── cetuspqctls.c
-│
-├── cetuspqccore-sys/                 # Rust FFI Bindings (Hand-written)
-│   └── src/lib.rs                    # pub mod ffi { ... }; pub use ffi::*;
-│
-└── cetuspqccore/                     # Safe Rust Wrapper
-    ├── src/
-    │   ├── lib.rs                    # Main entry + prelude
-    │   ├── common.rs                 # Shared types & helpers
-    │   ├── error.rs                  # thiserror-based errors
-    │   ├── kem.rs                    # HybridKem wrapper
-    │   ├── sig.rs                    | HybridSig wrapper
-    │   ├── keys.rs                   # KeyManager + Rotation
-    │   ├── ca.rs                     # HybridCa wrapper
-    │   ├── tls.rs                    # TlsContext wrapper
-    │   └── logging.rs                # Logging wrapper
-    └── Cargo.toml
-```
-
----
-
-## 🔐 الخوارزميات المدعومة
-
-### KEM (Key Encapsulation Mechanisms)
-
-| Classical | Post-Quantum | Hybrid Combos |
-|-----------|--------------|---------------|
-| X25519    | ML-KEM-512   | X25519 + ML-KEM-512 |
-| X448      | ML-KEM-768   | X25519 + ML-KEM-768 |
-| secp256r1 | ML-KEM-1024  | X448 + ML-KEM-1024 |
-| secp384r1 | HQC-128/192/256 | secp256r1 + ML-KEM-768 |
-
-### Signatures
-
-| Classical | Post-Quantum | Hybrid Combos |
-|-----------|--------------|---------------|
-| Ed25519   | ML-DSA-44    | Ed25519 + ML-DSA-44 |
-| Ed448     | ML-DSA-65    | Ed25519 + ML-DSA-65 |
-| ECDSA-P256| ML-DSA-87    | ECDSA-P256 + ML-DSA-65 |
-| ECDSA-P384| Falcon-512   | Ed25519 + Falcon-512 |
-|           | Falcon-1024  | |
-|           | SPHINCS+-SHA256-128s/f | |
-|           | SPHINCS+-SHA256-192s | |
-|           | SPHINCS+-SHA256-256s | |
-
----
-
-## 🚀 البدء السريع
-
-### المتطلبات
-
-```bash
-# System dependencies
-sudo apt-get install -y build-essential pkg-config libssl-dev clang libclang-dev
-
-# Rust toolchain
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-source ~/.cargo/env
-
-# liboqs (from source for HQC support)
-git clone --branch main https://github.com/open-quantum-safe/liboqs.git
-cd liboqs && mkdir build && cd build
-cmake -GNinja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON ..
-ninja && sudo ninja install
-
-# oqs-provider for OpenSSL 3
-git clone https://github.com/open-quantum-safe/oqs-provider.git
-cd oqs-provider && mkdir build && cd build
-cmake -GNinja -DCMAKE_BUILD_TYPE=Release ..
-ninja && sudo ninja install
-```
-
-### البناء
-
-```bash
-# Clone
-git clone https://github.com/cetuspqccore/cetuspqccore.git
-cd cetuspqccore
-
-# Build everything (C library + Rust FFI + Safe Wrapper)
-cargo build --workspace
-
-# Run tests
-cargo test --workspace
-```
-
-### الاستخدام في Rust
-
-```toml
-# Cargo.toml
-[dependencies]
-cetuspqccore = { path = "../cetuspqccore/cetuspqccore" }
-# Or from crates.io when published:
-# cetuspqccore = "0.1"
-```
-
-```rust
-use cetuspqccore::prelude::*;
-
-fn main() -> Result<()> {
-    // 1. Initialize library
-    init()?;
-    
-    // 2. Hybrid KEM - Generate keypair
-    let kem = HybridKem::generate(
-        KemAlgorithm::MlKem768,
-        ClassicalKemAlgorithm::X25519
-    )?;
-    
-    // 3. Encapsulate/Decapsulate
-    let (ciphertext, shared_secret) = kem.encapsulate()?;
-    let decapsulated = kem.decapsulate(&ciphertext)?;
-    assert_eq!(shared_secret, decapsulated);
-    
-    // 4. Hybrid Signatures
-    let sig = HybridSig::generate(
-        SigAlgorithm::MlDsa65,
-        ClassicalSigAlgorithm::Ed25519
-    )?;
-    
-    let message = b"Hello, Post-Quantum World!";
-    let signature = sig.sign(message)?;
-    let valid = sig.verify(message, &signature)?;
-    assert!(valid);
-    
-    // 5. Key Manager with Auto-Rotation
-    let mut km = KeyManager::new(KeyRotationConfig {
-        rotation_interval_sec: 300,  // 5 minutes
-        max_key_history: 10,
-    })?;
-    
-    km.add_keypair(&kem, &sig)?;
-    km.start_rotation()?;  // Background thread rotates keys every 5 min
-    
-    // 6. Hybrid CA - Issue Certificates
-    let ca = HybridCa::new(CaConfig::default())?;
-    let cert = ca.issue_cert("api.example.com", "Server", 365)?;
-    ca.export_cert_pem(&cert, "cert.pem")?;
-    ca.export_ca_pem("ca_cert.pem", "ca_key.pem")?;
-    
-    // 7. TLS Self-Test
-    TlsContext::self_test()?;
-    
-    println!("✅ All PQC operations successful!");
-    Ok(())
-}
-```
-
----
-
-## 📖 API Reference
-
-### Core Types
-
-```rust
-// Error handling
-pub enum CetusError { Ok, InvalidParameter, Memory, Crypto, ... }
-pub type Result<T> = std::result::Result<T, CetusError>;
-
-// Algorithms
-pub enum KemAlgorithm { MlKem512, MlKem768, MlKem1024, Hqc128, Hqc192, Hqc256 }
-pub enum ClassicalKemAlgorithm { X25519, X448, Secp256r1, Secp384r1 }
-pub enum SigAlgorithm { MlDsa44, MlDsa65, MlDsa87, Falcon512, Falcon1024, ... }
-pub enum ClassicalSigAlgorithm { Ed25519, Ed448, EcdsaSecp256r1, EcdsaSecp384r1 }
-```
-
-### Hybrid KEM
-
-```rust
-impl HybridKem {
-    pub fn generate(kem: KemAlgorithm, classical: ClassicalKemAlgorithm) -> Result<Self>
-    pub fn encapsulate(&self) -> Result<(Vec<u8>, Vec<u8>)>  // (ciphertext, shared_secret)
-    pub fn decapsulate(&self, ciphertext: &[u8]) -> Result<Vec<u8>>
-    pub fn as_ptr(&self) -> *mut c_void  // For FFI interop
-}
-```
-
-### Hybrid Signatures
-
-```rust
-impl HybridSig {
-    pub fn generate(sig: SigAlgorithm, classical: ClassicalSigAlgorithm) -> Result<Self>
-    pub fn sign(&self, message: &[u8]) -> Result<Vec<u8>>
-    pub fn verify(&self, message: &[u8], signature: &[u8]) -> Result<bool>
-    pub fn as_ptr(&self) -> *mut c_void
-}
-```
-
-### Key Manager & Rotation
-
-```rust
-pub struct KeyRotationConfig {
-    pub rotation_interval_sec: u32,  // Default: 300 (5 min)
-    pub max_key_history: usize,      // Default: 10
-}
-
-impl KeyManager {
-    pub fn new(config: KeyRotationConfig) -> Result<Self>
-    pub fn add_keypair(&mut self, kem: &HybridKem, sig: &HybridSig) -> Result<()>
-    pub fn rotate(&mut self) -> Result<()>                    // Manual rotation
-    pub fn start_rotation(&mut self) -> Result<()>            // Auto background
-    pub fn stop_rotation(&mut self) -> Result<()>
-    pub fn as_ptr(&self) -> *mut c_void
-}
-```
-
-### Hybrid CA
-
-```rust
-pub struct CaConfig {
-    pub ca_cn: String,        // Default: "CetusPQC Root CA"
-    pub ca_ou: String,        // Default: "CetusPQC"
-    pub validity_days: u32,   // Default: 3650 (10 years)
-}
-
-impl HybridCa {
-    pub fn new(config: CaConfig) -> Result<Self>
-    pub fn issue_cert(&self, cn: &str, ou: &str, validity_days: u32) -> Result<Certificate>
-    pub fn export_cert_pem(&self, cert: &Certificate, path: &str) -> Result<()>
-    pub fn export_ca_pem(&self, cert_path: &str, key_path: &str) -> Result<()>
-    pub fn as_ptr(&self) -> *mut c_void
-}
-```
-
-### TLS Integration
-
-```rust
-pub enum TlsProfileType { Server, Client, Mutual }
-
-pub struct TlsProfile {
-    pub profile_type: TlsProfileType,
-    pub hybrid_kem_groups: Vec<String>,
-    pub hybrid_sig_algs: Vec<String>,
-}
-
-impl TlsContext {
-    pub fn new(profile: TlsProfile) -> Result<Self>
-    pub fn self_test() -> Result<()>  // Tests OpenSSL + oqs-provider
-    pub fn as_ptr(&self) -> *mut c_void
-}
-```
-
-### Logging
-
-```rust
-pub fn init_logging() -> Result<()>
-pub fn log_info(module: &str, message: &str) -> Result<()>
-pub fn log_error(module: &str, message: &str) -> Result<()>
-```
-
----
-
-## 🔧 التكامل مع C/C++
-
-### Headers
-
-```c
-#include "cetuspqccore.h"
-#include "cetuspqckem.h"
-#include "cetuspqcsig.h"
-#include "cetuspqckeys.h"
-#include "cetuspqcca.h"
-#include "cetuspqctls.h"
-#include "cetuspqclog.h"
-#include "cetuspqcconfig.h"
-```
-
-### Basic Usage
-
-```c
-#include <cetuspqccore.h>
-#include <cetuspqckem.h>
-#include <stdio.h>
-
-int main() {
-    // Initialize
-    cetuspqc_version();
-    
-    // Hybrid KEM
-    cetus_kem_keypair_t* keypair = NULL;
-    int result = cetus_hybrid_kem_generate("ML-KEM-768", "X25519", &keypair);
-    if (result != CETUS_OK) {
-        fprintf(stderr, "KEM generation failed: %d
-", result);
-        return 1;
-    }
-    
-    // Encapsulate
-    cetus_kem_ciphertext_t* ct = NULL;
-    cetus_kem_shared_secret_t* ss = NULL;
-    result = cetus_hybrid_kem_encaps(keypair, &ct, &ss);
-    
-    // Decapsulate
-    cetus_kem_shared_secret_t* ss2 = NULL;
-    result = cetus_hybrid_kem_decaps(ct, keypair, &ss2);
-    
-    // Cleanup
-    cetus_hybrid_kem_free(keypair);
-    
-    return 0;
-}
-```
-
-### Linking
-
-```bash
-# Static linking
-gcc -o myapp myapp.c -L/path/to/cetuspqccore -lcetuspqccore -loqs -lssl -lcrypto
-
-# Or with pkg-config (when installed)
-gcc -o myapp myapp.c $(pkg-config --cflags --libs cetuspqccore)
-```
-
----
-
-## 🧪 الاختبارات
-
-```bash
-# Run all tests
-cargo test --workspace
-
-# Run specific crate tests
-cargo test -p cetuspqccore
-cargo test -p cetuspqccore-sys
-
-# Run with logging
-RUST_LOG=debug cargo test --workspace
-
-# C library tests (if available)
-cd build && ctest --output-on-failure
-```
-
-### Test Coverage
-
-| الاختبار | الوصف |
-|-----------|-------|
-| `hybrid_kem_generate` | توليد أزواج مفاتيح هجينة |
-| `hybrid_kem_encaps_decap` | تغليف/فك تغليف الأسرار المشتركة |
-| `hybrid_sig_sign_verify` | توقيع/التحقق من التوقيعات الهجينة |
-| `key_manager_rotation` | تدوير المفاتيح التلقائي/اليدوي |
-| `hybrid_ca_issue_cert` | إصدار شهادات X.509 الهجينة |
-| `tls_self_test` | اختبار تكامل OpenSSL + oqs-provider |
-| `logging` | نظام التسجيل الموحد |
-
----
-
-## 📊 الأداء (Benchmarks)
-
-| العملية | KeyGen | Encaps/Sign | Decaps/Verify |
-|---------|--------|-------------|---------------|
-| **ML-KEM-768 + X25519** | ~0.08 ms | ~0.10 ms | ~0.11 ms |
-| **ML-DSA-65 + Ed25519** | ~0.28 ms | ~1.18 ms | ~0.28 ms |
-| **Key Rotation (10 keys)** | — | ~0.5 ms/rotation | — |
-
-*تم القياس على Intel i7-12700H، 16GB RAM، Ubuntu 24.04*
-
----
-
-## 🛡️ اعتبارات الأمان
-
-### Memory Safety
-- جميع الـ Rust wrappers تستخدم `Drop` trait للتنظيف التلقائي
-- لا يوجد `unsafe` في الكود العام (public API)
-- المؤشرات الخام (`*mut c_void`) محاطة بـ `NonNull` وتخفي عن المستخدم
-
-### Key Management
-- تدوير المفاتيح يتم في خيط خلفي منفصل مع `Mutex` للحماية
-- تاريخ المفاتيح محدود بـ `max_key_history` (افتراضي 10)
-- صفرنة الذاكرة (`zeroize`) عند حذف المفاتيح الحساسة
-
-### Algorithm Agility
-- جميع الخوارزميات قابلة للتكوين عبر `KemAlgorithm`/`SigAlgorithm` enums
-- دعم إضافة خوارزميات جديدة دون كسر API
-- التبديل بين Classical/PQC/Hybrid سلس
-
----
-
-## 📦 النشر والتوزيع
-
-### Cargo (Rust)
-
-```toml
-[package]
-name = "cetuspqccore"
-version = "0.1.0"
-edition = "2021"
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/cetuspqccore/cetuspqccore"
-
-[lib]
-name = "cetuspqccore"
-crate-type = ["rlib", "staticlib", "cdylib"]
-```
-
-### System Package (Linux)
-
-```bash
-# Build installable artifacts
-cargo build --workspace --release
-
-# Install headers
-sudo cp include/*.h /usr/local/include/
-sudo cp target/release/libcetuspqccore_sys.a /usr/local/lib/
-sudo cp target/release/libcetuspqccore_sys.so /usr/local/lib/
-sudo ldconfig
-
-# Install pkg-config
-cat > /usr/local/lib/pkgconfig/cetuspqccore.pc << EOF
-prefix=/usr/local
-exec_prefix=\${prefix}
-libdir=\${exec_prefix}/lib
-includedir=\${prefix}/include
-
-Name: cetuspqccore
-Description: Hybrid PQC Cryptography Library
-Version: 0.1.0
-Libs: -L\${libdir} -lcetuspqccore_sys -loqs -lssl -lcrypto
-Cflags: -I\${includedir}
-EOF
-```
-
----
-
-## 🤝 المساهمة
-
-```bash
-# Fork & Clone
-git clone https://github.com/yourfork/cetuspqccore.git
-
-# Create feature branch
-git checkout -b feature/amazing-feature
-
-# Make changes, ensure tests pass
-cargo test --workspace
-cargo fmt --all
-cargo clippy --workspace -- -D warnings
-
-# Submit PR
-git push origin feature/amazing-feature
-```
-
-### Code Style
-
-- **Rust**: `rustfmt` + `clippy` (enforced in CI)
-- **C**: `clang-format` (Google style)
-- **Commits**: Conventional Commits (`feat:`, `fix:`, `docs:`, etc.)
-
----
-
-## 📄 الترخيص
-
-هذا المشروع مرخص تحت ترخيص مزدوج:
-
-- **MIT License** - رخصة متساهلة للاستخدام التجاري
-- **Apache License 2.0** - مع براءة اختراع صريحة
-
-راجع ملف [`LICENSE-MIT`](LICENSE-MIT) و [`LICENSE-APACHE`](LICENSE-APACHE) للتفاصيل.
-
----
-
-## 🙏 شكر وتقدير
-
-- **[Open Quantum Safe (OQS)](https://openquantumsafe.org/)** - لـ liboqs و oqs-provider
-- **[Rust Crypto](https://github.com/RustCrypto)** - للمكتبات التشفيرية الأساسية
-- **[NIST PQC Standardization](https://csrc.nist.gov/projects/post-quantum-cryptography)** - لتوحيد خوارزميات ما بعد الكم
-- **مجتمع التشفير المفتوح** - للمراجعة والمساهمات المستمرة
-
----
-
-## 📞 التواصل والدعم
-
-| القناة | الوصف |
-|---------|-------|
-| **GitHub Issues** | تقارير الأخطاء وطلبات الميزات |
-| **GitHub Discussions** | أسئلة عامة ونقاشات تصميمية |
-| **Email** | security@cetuspqccore.org (للثغرات الأمنية) |
-
----
+# 🌊 CetusCyber — Deep Systems Engineering & Post-Quantum Cryptography
 
 <div align="center">
 
-**مبني بـ ❤️ من قبل فريق CetusPQC**
+![Profile Views](https://komarev.com/ghpvc/?username=CetusCyber&color=00d4aa&style=flat-square&label=Deep%20Dives)
+![GitHub Followers](https://img.shields.io/github/followers/CetusCyber?label=Fleet%20Admirals&style=flat-square&color=00d4aa)
+![GitHub Stars](https://img.shields.io/github/stars/CetusCyber?label=Signal%20Strength&style=flat-square&color=ff6b35)
 
-*مستعد للعصر الكمي — اليوم*
+**`Systems Engineer`** • **`Post-Quantum Cryptographer`** • **`Edge AI Researcher`** • **`Digital Intelligence Operator`**
+
+[![GitHub](https://img.shields.io/badge/GitHub-CetusCyber-181717?style=for-the-badge&logo=github)](https://github.com/CetusCyber)
+[![Email](https://img.shields.io/badge/Contact-secure@cetuscyber.io-00d4aa?style=for-the-badge&logo=protonmail)](mailto:secure@cetuscyber.io)
+[![PGP](https://img.shields.io/badge/PGP-0xDEADBEEF-ff6b35?style=for-the-badge&logo=gnupg)](https://keys.openpgp.org)
 
 </div>
 
 ---
 
-*آخر تحديث: 2026-08-03 | الإصدار: 0.1.0*
+## 🌊 **The Deep Diver | الغواص في الأعماق | Der Tieftaucher**
+
+<div align="center">
+
+> **"في عالم الصفر والواحد، لا توجد حدود.. توجد فقط آفاق لم تُكتشف بعد."**
+>
+> **"In the world of 0s and 1s, there are no limits—only horizons yet to be discovered."**
+>
+> **"In der Welt von 0 und 1 gibt es keine Grenzen – nur Horizonte, die noch entdeckt werden müssen."**
+
+</div>
+
+---
+
+## 🎯 **الهوية والتوجه — The Deep Diver Philosophy | Philosophie des Tieftauchers**
+
+> **"نحن لا نبني تطبيقات. نحن نصنع البنية التحتية التي تجعل المستحيل ممكناً."**
+>
+> **"We don't build applications. We forge the infrastructure that makes the impossible possible."**
+>
+> **"Wir bauen keine Anwendungen. Wir schmieden die Infrastruktur, die das Unmögliche möglich macht."**
+
+<table>
+<tr>
+<td width="33%">
+
+### 🇺🇸 **English — Core Principles**
+
+| Principle | Description |
+|-----------|-------------|
+| **Zero & One** | Building from bare metal — no frameworks, no bloat, no excuses. Every line earns its keep. |
+| **Self-Taught Mastery** | No degrees, no bootcamps. Pure curiosity, documentation, and broken keyboards. |
+| **Hard Systems Engineering** | Memory safety by design. Manual management where it matters. C / Rust / Assembly. |
+| **Absolute Professionalism** | Clean code, clean commits, clean architecture. No technical debt tolerated. |
+| **Sovereign Stack** | Zero absolute paths. Zero vendor lock-in. Portable, reproducible, auditable. |
+
+</td>
+<td width="33%">
+
+### 🇸🇦 **العربية — المبادئ الأساسية**
+
+| المبدأ | الوصف |
+|----------|-------|
+| **الصفر والواحد** | البناء من العتاد العاري — لا أطر عمل، لا انتفاخ، لا أعذار. كل سطر يكسب مكانه. |
+| **إتقان ذاتي** | لا شهادات، لا معسكرات تدريبية. فضول خالص، توثيق، ولوحات مفاتيح مكسورة. |
+| **هندسة الأنظمة الصلبة** | أمان الذاكرة بالتصميم. إدارة يدوية حيث يلزم. C / Rust / Assembly. |
+| **الاحترافية المطلقة** | كود نظيف، التزامات نظيفة، معمارية نظيفة. لا دين تقني مقبول. |
+| **مكدس سيادي** | صفر مسارات مطلقة. صفر قفل بائع. قابل للنقل، قابل للتكرار، قابل للتدقيق. |
+
+</td>
+<td width="33%">
+
+### 🇩🇪 **Deutsch — Kernprinzipien**
+
+| Prinzip | Beschreibung |
+|---------|--------------|
+| **Null & Eins** | Bauen vom Bare Metal — keine Frameworks, kein Bloat, keine Ausreden. Jede Zeile rechtfertigt sich. |
+| **Autodidaktische Meisterschaft** | Keine Abschlüsse, keine Bootcamps. Reine Neugier, Dokumentation, kaputte Tastaturen. |
+| **Hard Systems Engineering** | Memory Safety by Design. Manuelle Verwaltung wo es zählt. C / Rust / Assembly. |
+| **Absolute Professionalität** | Sauberer Code, saubere Commits, saubere Architektur. Keine technische Schuld. |
+| **Souveräner Stack** | Keine absoluten Pfade. Kein Vendor Lock-in. Portierbar, reproduzierbar, auditierbar. |
+
+</td>
+</tr>
+</table>
+
+> **النشأة | Origin | Ursprung:** انطلقت من بيئة محدودة الإمكانيات، بشغف مطلق لا يعرف الحدود. من سطر أوامر أول إلى نواة تشفير ما بعد الكمي — الرحلة مستمرة نحو آفاق عالمية.  
+> **From Syria to the World** — *Real labs don't start with high resources; they start with curiosity and persistence.*
+
+---
+
+## 🧪 **المختبرات الحية — Active Labs & Core Projects | Aktive Labs & Kernprojekte**
+
+<div align="center">
+
+| Lab | Status | Stack | Focus | Repo |
+|-----|--------|-------|-------|------|
+| **🐋 CetusPQC** | ![Active](https://img.shields.io/badge/ACTIVE-00d4aa?style=flat-square) | `C` `Rust` `liboqs` `OpenSSL 3` | **Post-Quantum Cryptography Core** — Hybrid KEM (X25519+ML-KEM), Hybrid Sig (ML-DSA+ECDSA), Key Rotation, Hybrid CA, TLS Hooks | [CetusCyber/CetusCyber](https://github.com/CetusCyber/CetusCyber) |
+| **🦉 Al-Hoot** | ![Active](https://img.shields.io/badge/ACTIVE-ff6b35?style=flat-square) | `Windows LTSC` `AtlasOS` `WSL2` `Kali` `Ollama` | **Integrated Laptop Lab** — Hardened Windows, Linux subsystem, Local AI (≤10B params), Offline-first workflow | [CetusCyber/al-hoot-laptop-lab](https://github.com/CetusCyber/al-hoot-laptop-lab) |
+| **📱 ZO Orchestrator** | ![Prototype](https://img.shields.io/badge/PROTOTYPE-ffaa00?style=flat-square) | `Termux` `proot-distro` `Ubuntu` `NetHunter` `Nothing 2a` | **Mobile Lab Prototype** — Pocket pentest, chroot environments, RF analysis, edge compute | [CetusCyber/ZO-phone-prototype](https://github.com/CetusCyber/ZO-phone-prototype) |
+
+</div>
+
+---
+
+### 🐋 **CetusPQC — Post-Quantum Cryptography Core**
+
+> **المشروع الأبرز | The Flagship | Das Flaggschiff** — نواة تشفير سيادية مكتوبة بـ **C** مع واجهة **Rust FFI** آمنة بصفر تكلفة تجريدية.
+
+```text
+CetusPQC/
+├── cetuspqccore-sys/     # Raw FFI bindings → libcetuspqccore.a
+├── cetuspqccore/         # Safe Rust wrapper (zero-cost abstractions)
+├── include/              # 8 C headers (KEM, Sig, Keys, CA, TLS, Log, Config, Core)
+└── src/                  # 7 C source files (version, log, kem, sig, keys, ca, tls)
+```
+
+| Component | Algorithm | Classical + PQC | Status |
+|-----------|-----------|-----------------|--------|
+| **Hybrid KEM** | `ML-KEM-512/768/1024` + `X25519/X448` | X25519 + ML-KEM-768 | ✅ Production |
+| **Hybrid Signatures** | `ML-DSA-44/65/87` + `Ed25519/ECDSA` | Ed25519 + ML-DSA-65 | ✅ Production |
+| **Key Manager** | Auto-rotation (thread-safe) | Configurable interval/history | ✅ Production |
+| **Hybrid CA** | X.509 v3 + ML-DSA-65 root | Dual classical/PQC certs | ✅ Production |
+| **TLS Hooks** | OpenSSL 3 + oqs-provider | Hybrid groups in TLS 1.3 | ✅ Integrated |
+
+**Build & Test:**
+```bash
+git clone https://github.com/CetusCyber/CetusCyber.git
+cd CetusCyber
+cargo build --release
+cargo test --workspace
+```
+
+---
+
+### 🦉 **Al-Hoot — Integrated Laptop Lab**
+
+> **بيئة العمل الأساسية | The Primary Workstation | Die Haupt-Workstation** — لابتوب مقوى يعمل كأنظمة مستقلة متعددة.
+
+| Layer | Configuration | Purpose |
+|-------|---------------|---------|
+| **Host OS** | Windows 11 LTSC + AtlasOS | Debloated, telemetry-free, minimal attack surface |
+| **Subsystem** | WSL2 → Kali Linux (rolling) | Native Linux tooling, no VM overhead |
+| **Local AI** | Ollama (Qwen2.5, Llama3.2, CodeLlama ≤10B) | Offline coding assistant, air-gapped inference |
+| **Hardening** | Firewall rules, AppLocker, Sysmon, ETW | Behavioral monitoring, exploit mitigation |
+| **Boot/Recovery** | Ventoy + MediCat + WSA + Sandbox | Multi-boot, forensics, Android apps, isolation |
+| **Workflow** | NeoVim + Tmux + Zsh + Git | Terminal-first, reproducible, portable |
+
+> **Repo:** [CetusCyber/al-hoot-laptop-lab](https://github.com/CetusCyber/al-hoot-laptop-lab) — *A self-built fortress combining Windows 11 LTSC + AtlasOS, Ventoy, MediCat, WSL+Kali, and Local AI (Ollama). Focus: Deep Integration | Local AI | Security Hardening.*
+
+---
+
+### 📱 **ZO Orchestrator — Mobile Lab Prototype**
+
+> **مختبر الهاتف | The Pocket Lab | Das Taschen-Labor** — قوة حوسبية في الجيب، جاهزة للنشر الفوري.
+
+| Component | Implementation | Capability |
+|-----------|----------------|------------|
+| **Base** | Termux (Android 14) | Linux userspace, package management |
+| **Chroot** | proot-distro Ubuntu 24.04 | Full apt ecosystem, no root required |
+| **Pentest** | Kali NetHunter (Nothing Phone 2a) | RF injection, WiFi/Bluetooth analysis |
+| **Local AI** | Ollama (≤10B params) | Offline LLM inference on edge |
+| **Edge Compute** | Local binaries + Python/Rust | Offline crypto, reconnaissance, exploitation |
+| **Sync** | Git + SSH keys + Tailscale | Secure sync with Al-Hoot & CetusPQC |
+
+> **Repo:** [CetusCyber/ZO-phone-prototype](https://github.com/CetusCyber/ZO-phone-prototype) — *Mobile lab prototype on Nothing 2a exploring Termux, Ubuntu (proot-distro), and NetHunter. Focus: Mobile Pentesting | Local LLMs on Edge devices.*
+
+---
+
+## ⚔️ **العتاد التكتيكي والأمن — Tactical Hardware & Edge Security | Taktische Hardware & Edge-Sicherheit**
+
+<div align="center">
+
+| Device | Firmware/Config | Mission |
+|--------|-----------------|---------|
+| **🐬 Flipper Zero** | **MnM Optimized / Momentum Firmware** | RF analysis, Sub-GHz, NFC, RFID, BadUSB, GPIO fuzzing, advanced RF manipulation |
+| **📡 WiFi Dev Board** | ESP32-S3 / Custom | Stealth network analysis, deauth testing, evil twin prototyping |
+| **🎯 HID & Mouse Jacking** | Custom nRF24 / CC2540 boards | Exploiting 2.4GHz vulnerabilities, peripheral hijacking demonstration |
+| **📡 SDR Stack** | HackRF One + RTL-SDR + LimeSDR | Spectrum monitoring, signal intelligence, replay attacks |
+| **🔐 Hardware Keys** | YubiKey 5C NFC + Nitrokey 3 | FIDO2, PIV, OpenPGP, OATH, SSH certificates |
+| **🌐 Network Gear** | GL.iNet MT3000 (OpenWrt) + USB-C Ethernet | Portable router, VPN gateway, MITM lab |
+| **📱 Mobile Pentest** | Nothing Phone 2a + NetHunter | Wardriving, Bluetooth LE, NFC cloning, 5G analysis |
+
+</div>
+
+> **عقيدة العتاد | Hardware Doctrine | Hardware-Doktrin:** كل جهاز قابل للبرمجة، قابل للتدقيق، قابل للاستبدال. لا صناديق سوداء.
+
+---
+
+## 🔬 **الاهتمامات الحالية — Current Research & Edge AI | Aktuelle Forschung & Edge KI**
+
+<table>
+<tr>
+<td width="50%">
+
+### 🤖 **Edge AI & Local LLMs | Edge KI & Lokale LLMs**
+
+| Area | Focus | Stack |
+|------|-------|-------|
+| **Model Compression** | GGUF quantization, k-quant, AWQ | `llama.cpp` `mlx` `exllamav2` |
+| **Parameter Range** | ≤10B params (optimal for 16-32GB RAM) | Qwen2.5, Llama3.2, Phi-3.5, CodeLlama |
+| **Inference Engine** | llama.cpp (CPU/Metal/CUDA), MLC-LLM | `Ollama` `LM Studio` `text-generation-webui` |
+| **Use Cases** | Code generation, threat modeling, doc analysis | Air-gapped, offline-first, privacy-preserving |
+
+</td>
+<td width="50%">
+
+### 🛡️ **Advanced Cyber Security Engineering | Fortgeschrittene Cyber-Sicherheit**
+
+| Domain | Focus | Tools |
+|--------|-------|-------|
+| **Post-Quantum Crypto** | Hybrid KEM/Sig, migration paths, TLS 1.3 integration | `liboqs` `oqs-provider` `OpenSSL 3` |
+| **Distributed Systems** | Consensus, state replication, Byzantine fault tolerance | `Raft` `etcd` `Consul` `CRDTs` |
+| **Side-Channel Resistance** | Constant-time implementations, masking, blinding | `ctgrind` `dudect` `valgrind` |
+| **Formal Verification** | Memory safety proofs, cryptographic protocol verification | `Frama-C` `ProVerif` `Tamarin` |
+
+</td>
+</tr>
+</table>
+
+---
+
+## 📊 **إحصائيات الميدان — Field Metrics | Feldmetriken**
+
+<div align="center">
+
+![GitHub Stats](https://github-readme-stats.vercel.app/api?username=CetusCyber&show_icons=true&theme=tokyonight&hide_border=true&count_private=true&include_all_commits=true)
+![Top Languages](https://github-readme-stats.vercel.app/api/top-langs/?username=CetusCyber&layout=compact&theme=tokyonight&hide_border=true&langs_count=8)
+
+![Snake Animation](https://raw.githubusercontent.com/CetusCyber/CetusCyber/output/github-contribution-grid-snake.svg)
+
+</div>
+
+---
+
+## 🎖️ **الشارات والكفاءات — Badges & Competencies | Badges & Kompetenzen**
+
+<div align="center">
+
+### Languages & Systems | Sprachen & Systeme
+![C](https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)
+![Assembly](https://img.shields.io/badge/Assembly-6E4C13?style=for-the-badge&logo=gnu&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Go](https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)
+![Zig](https://img.shields.io/badge/Zig-F7A41D?style=for-the-badge&logo=zig&logoColor=white)
+
+### Cryptography & Security | Kryptographie & Sicherheit
+![OpenSSL](https://img.shields.io/badge/OpenSSL_3-000000?style=for-the-badge&logo=openssl&logoColor=white)
+![liboqs](https://img.shields.io/badge/liboqs-PQC-00d4aa?style=for-the-badge)
+![PQClean](https://img.shields.io/badge/PQClean-Reference-ff6b35?style=for-the-badge)
+![Constant-Time](https://img.shields.io/badge/Constant--Time-Crypto-00aa44?style=for-the-badge)
+
+### Infrastructure & Tooling | Infrastruktur & Werkzeuge
+![Linux](https://img.shields.io/badge/Linux-Kernel-FCC624?style=for-the-badge&logo=linux&logoColor=black)
+![Podman](https://img.shields.io/badge/Podman-Container-899543?style=for-the-badge&logo=podman&logoColor=white)
+![Git](https://img.shields.io/badge/Git-VCS-F05032?style=for-the-badge&logo=git&logoColor=white)
+![Nix](https://img.shields.io/badge/NixOS-Reproducible-5277C3?style=for-the-badge&logo=nixos&logoColor=white)
+
+### Edge & Mobile | Edge & Mobil
+![Termux](https://img.shields.io/badge/Termux-Android-000000?style=for-the-badge&logo=termux&logoColor=white)
+![NetHunter](https://img.shields.io/badge/Kali-NetHunter-0078D4?style=for-the-badge&logo=kalilinux&logoColor=white)
+![Flipper](https://img.shields.io/badge/Flipper_Zero-Momentum-00d4aa?style=for-the-badge)
+
+</div>
+
+---
+
+## 🗺️ **خارطة الطريق — Roadmap 2025-2026 | Fahrplan**
+
+<div align="center">
+
+| Quarter | Milestone | Status |
+|---------|-----------|--------|
+| **Q3 2025** | CetusPQC v1.0 — Stable API, full test coverage, pkg-config | 🔄 In Progress |
+| **Q4 2025** | Hardware acceleration (AES-NI, NEON, RISC-V Vector) for PQC | 📋 Planned |
+| **Q1 2026** | Formal verification of Hybrid KEM/Sig constant-time properties | 📋 Planned |
+| **Q2 2026** | Distributed key management (threshold signatures, DKG) | 🔬 Research |
+| **Q3 2026** | Edge AI model serving framework (WASM + WebGPU) | 📋 Planned |
+
+</div>
+
+---
+
+## 📡 **قنوات الاتصال — Secure Comms | Sichere Kommunikation**
+
+<div align="center">
+
+| Channel | Purpose | Security |
+|---------|---------|----------|
+| **GitHub** | Code, Issues, Discussions | ![Signed Commits](https://img.shields.io/badge/Commits-Signed-00d4aa?style=flat-square) |
+| **Email** | `secure@cetuscyber.io` | ![PGP](https://img.shields.io/badge/PGP-Encrypted-ff6b35?style=flat-square) |
+| **Keybase** | `cetuscyber` | ![Verified](https://img.shields.io/badge/Identity-Verified-00aa44?style=flat-square) |
+| **Matrix** | `@cetuscyber:matrix.org` | ![E2EE](https://img.shields.io/badge/E2EE-Enabled-00d4aa?style=flat-square) |
+
+</div>
+
+> **ملاحظة أمنية | Security Note | Sicherheitshinweis:** جميع قنوات التواصل تدعم التشفير من طرف إلى طرف. مفاتيح PGP متاحة على GitHub و keys.openpgp.org.
+
+---
+
+## 🌊 **الفلسفة النهائية — Closing Philosophy | Abschließende Philosophie**
+
+<div align="center">
+
+> **العمق ليس وجهة. هو طريقة للسير.**
+>
+> **Depth is not a destination. It's a way of walking.**
+>
+> **Tiefe ist kein Ziel. Es ist eine Art zu gehen.**
+>
+> ---
+>
+> *من سطر `int main()` الأول إلى نواة تشفير تصمد أمام الحواسيب الكمية —*
+> *من أول سطر `int main()` إلى نواة تشفير تصمد أمام الحواسيب الكمية —*
+> *Vom ersten `int main()` bis zum krypto-resistenten Kern gegen Quantencomputer —*
+>
+> *كل نظام نبنيه يحمل بصمة: لا تنازلات، لا صناديق سوداء، لا اعتماد على الحظ.*
+> *Every system we build carries a signature: no compromises, no black boxes, no reliance on luck.*
+> *Jedes System, das wir bauen, trägt eine Signatur: keine Kompromisse, keine Black Boxes, kein Vertrauen auf Glück.*
+>
+> **CetusCyber** — **نحن الغواصون في الأعماق. نبني حيث لا يجرؤ غيرنا.**
+> **CetusCyber** — **We are the deep divers. We build where no one else dares.**
+> **CetusCyber** — **Wir sind die Tieftaucher. Wir bauen, wo sich sonst niemand hinwagt.**
+>
+> ---
+>
+> ![Footer](https://img.shields.io/badge/Built_with-Passion_%26_Precision-00d4aa?style=for-the-badge)
+> ![License](https://img.shields.io/badge/License-MIT%20%7C%20Apache--2.0-ff6b35?style=for-the-badge)
+> ![Status](https://img.shields.io/badge/Status-Active_Development-00aa44?style=for-the-badge)
+
+</div>
+
+---
+
+<div align="center">
+<sub>Last updated: 2026-08-03 • Generated with precision • <a href="https://github.com/CetusCyber/CetusCyber">CetusPQC Core Repository</a></sub>
+</div>
