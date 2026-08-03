@@ -1,4 +1,4 @@
-# 🌊 CetusCyber — Deep Systems Engineering & Post-Quantum Cryptography
+# 🌊 CetusCyber — Modular Core & Cryptographic Research Implementation
 
 <div align="center">
 
@@ -27,6 +27,23 @@
 > **"In der Welt von 0 und 1 gibt es keine Grenzen – nur Horizonte, die noch entdeckt werden müssen."**
 
 </div>
+
+---
+
+## ⚙️ **Hardware Context | بيئة العمل والعتاد | Hardware-Kontext**
+
+<div align="center">
+
+| Node | Role | Specifications | Environment |
+|------|------|----------------|-------------|
+| **🖥️ Office Workstation** | Build / Dev / CI | Intel Celeron N4120 (4C/4T), 7.6 GB RAM, 234 GB SSD, Linux Mint 22.3 | Local development, container orchestration (Docker/Podman) |
+| **🔬 Nexus (Fedora Workstation)** | PQC Research / Heavy Build | Intel i7-12700H (14C/20T), 15 GB RAM, 430 GB NVMe, Fedora 44 | PQC benchmarking, liboqs/oqs-provider compilation, heavy cargo builds |
+| **📱 op12 (Nothing Phone 2a)** | Mobile Pentest / Edge Lab | MediaTek Dimensity 7200, 8 GB RAM, 128 GB UFS, Android 14 + Termux + NetHunter | Mobile pentest, chroot Ubuntu, NetHunter RF tools, Edge AI (Ollama ≤7B) |
+| **🐋 Fedora Container (Podman)** | PQC Core Build Target | Fedora 44, GCC 16.1.1, Rust 1.97, liboqs (main), oqs-provider | Isolated PQC compilation, libcetuspqccore.a, hybrid demos |
+
+</div>
+
+> **ملاحظة:** جميع عمليات البناء والاختبار تتم محليًا على هذه العقد — لا اعتماد على CI/CD خارجي حاليًا. البنية مصممة للاكتفاء الذاتي والقدرة على التشغيل في بيئات معزولة (Air-gapped).
 
 ---
 
@@ -93,7 +110,7 @@
 
 | Lab | Status | Stack | Focus | Repo |
 |-----|--------|-------|-------|------|
-| **🐋 CetusPQC** | ![Active](https://img.shields.io/badge/ACTIVE-00d4aa?style=flat-square) | `C` `Rust` `liboqs` `OpenSSL 3` | **Post-Quantum Cryptography Core** — Hybrid KEM (X25519+ML-KEM), Hybrid Sig (ML-DSA+ECDSA), Key Rotation, Hybrid CA, TLS Hooks | [CetusCyber/CetusCyber](https://github.com/CetusCyber/CetusCyber) |
+| **🐋 CetusPQC** | ![Active](https://img.shields.io/badge/ACTIVE-00d4aa?style=flat-square) | `C` `Rust` `liboqs` `OpenSSL 3` | **Modular PQC Core & Research Implementation** — Hybrid KEM (X25519+ML-KEM), Hybrid Sig (ML-DSA+ECDSA), Key Rotation, Hybrid CA (Draft), TLS Hooks | [CetusCyber/CetusCyber](https://github.com/CetusCyber/CetusCyber) |
 | **🦉 Al-Hoot** | ![Active](https://img.shields.io/badge/ACTIVE-ff6b35?style=flat-square) | `Windows LTSC` `AtlasOS` `WSL2` `Kali` `Ollama` | **Integrated Laptop Lab** — Hardened Windows, Linux subsystem, Local AI (≤10B params), Offline-first workflow | [CetusCyber/al-hoot-laptop-lab](https://github.com/CetusCyber/al-hoot-laptop-lab) |
 | **📱 ZO Orchestrator** | ![Prototype](https://img.shields.io/badge/PROTOTYPE-ffaa00?style=flat-square) | `Termux` `proot-distro` `Ubuntu` `NetHunter` `Nothing 2a` | **Mobile Lab Prototype** — Pocket pentest, chroot environments, RF analysis, edge compute | [CetusCyber/ZO-phone-prototype](https://github.com/CetusCyber/ZO-phone-prototype) |
 
@@ -101,9 +118,9 @@
 
 ---
 
-### 🐋 **CetusPQC — Post-Quantum Cryptography Core**
+### 🐋 **CetusPQC — Modular PQC Core & Cryptographic Research Implementation**
 
-> **المشروع الأبرز | The Flagship | Das Flaggschiff** — نواة تشفير سيادية مكتوبة بـ **C** مع واجهة **Rust FFI** آمنة بصفر تكلفة تجريدية.
+> **مكتبة بحثية نواة PQC | Modular PQC Research Core | PQC-Forschungskern** — نواة تشفير سيادية مكتوبة بـ **C** مع واجهة **Rust FFI** آمنة بصفر تكلفة تجريدية. **لا خوارزميات أولية مخصصة (No custom primitives)** — الاعتماد الكامل على **liboqs** و **oqs-provider** المعتمدين.
 
 ```text
 CetusPQC/
@@ -113,13 +130,17 @@ CetusPQC/
 └── src/                  # 7 C source files (version, log, kem, sig, keys, ca, tls)
 ```
 
-| Component | Algorithm | Classical + PQC | Status |
-|-----------|-----------|-----------------|--------|
-| **Hybrid KEM** | `ML-KEM-512/768/1024` + `X25519/X448` | X25519 + ML-KEM-768 | ✅ Production |
-| **Hybrid Signatures** | `ML-DSA-44/65/87` + `Ed25519/ECDSA` | Ed25519 + ML-DSA-65 | ✅ Production |
-| **Key Manager** | Auto-rotation (thread-safe) | Configurable interval/history | ✅ Production |
-| **Hybrid CA** | X.509 v3 + ML-DSA-65 root | Dual classical/PQC certs | ✅ Production |
-| **TLS Hooks** | OpenSSL 3 + oqs-provider | Hybrid groups in TLS 1.3 | ✅ Integrated |
+| Component | Algorithm | Classical + PQC | Status | Notes |
+|-----------|-----------|-----------------|--------|-------|
+| **Hybrid KEM** | `ML-KEM-512/768/1024` + `X25519/X448` | X25519 + ML-KEM-768 | ![Implemented](https://img.shields.io/badge/Implemented-00d4aa) | Active Module |
+| **Hybrid Signatures** | `ML-DSA-44/65/87` + `Ed25519/ECDSA` | Ed25519 + ML-DSA-65 | ![Implemented](https://img.shields.io/badge/Implemented-00d4aa) | Active Module |
+| **Key Manager** | Auto-rotation (thread-safe) | Configurable interval/history | ![Implemented](https://img.shields.io/badge/Implemented-00d4aa) | Active Module |
+| **Hybrid CA** | X.509 v3 + ML-DSA-65 root | Dual classical/PQC certs | ![Experimental](https://img.shields.io/badge/Experimental%2FDraft--compliant-ffaa00) | IETF Composite Certificates Draft |
+| **TLS Hooks** | OpenSSL 3 + oqs-provider | Hybrid groups in TLS 1.3 | ![Implemented](https://img.shields.io/badge/Implemented-00d4aa) | Active Module |
+
+> **⚠️ تنبيه نطاق العمل (Scope Disclaimer):**  
+> هذا المشروع هو **تنفيذ بحثي نووي (Modular Core & Cryptographic Research Implementation)** وليس حزمة برمجية جاهزة للإنتاج المصرفي أو البنية التحتية الحرجة (Production-ready for critical infrastructure).  
+> **لا خوارزميات أولية مخصصة (No custom primitives)** — كل العمليات التشفيرية تعتمد على **liboqs** (مرجع NIST PQC) و **oqs-provider** لتكامل OpenSSL 3.
 
 **Build & Test:**
 ```bash
@@ -144,7 +165,7 @@ cargo test --workspace
 | **Boot/Recovery** | Ventoy + MediCat + WSA + Sandbox | Multi-boot, forensics, Android apps, isolation |
 | **Workflow** | NeoVim + Tmux + Zsh + Git | Terminal-first, reproducible, portable |
 
-> **Repo:** [CetusCyber/al-hoot-laptop-lab](https://github.com/CetusCyber/al-hoot-laptop-lab) — *A self-built fortress combining Windows 11 LTSC + AtlasOS, Ventoy, MediCat, WSL+Kali, and Local AI (Ollama). Focus: Deep Integration | Local AI | Security Hardening.*
+> **Repo:** [CetusCyber/al-hoot-laptop-lab](https://github.com/CetusCyber/al-hoot-laptop-lab)
 
 ---
 
@@ -157,11 +178,11 @@ cargo test --workspace
 | **Base** | Termux (Android 14) | Linux userspace, package management |
 | **Chroot** | proot-distro Ubuntu 24.04 | Full apt ecosystem, no root required |
 | **Pentest** | Kali NetHunter (Nothing Phone 2a) | RF injection, WiFi/Bluetooth analysis |
-| **Local AI** | Ollama (≤10B params) | Offline LLM inference on edge |
+| **Local AI** | Ollama (≤7B params) | Offline LLM inference on edge |
 | **Edge Compute** | Local binaries + Python/Rust | Offline crypto, reconnaissance, exploitation |
 | **Sync** | Git + SSH keys + Tailscale | Secure sync with Al-Hoot & CetusPQC |
 
-> **Repo:** [CetusCyber/ZO-phone-prototype](https://github.com/CetusCyber/ZO-phone-prototype) — *Mobile lab prototype on Nothing 2a exploring Termux, Ubuntu (proot-distro), and NetHunter. Focus: Mobile Pentesting | Local LLMs on Edge devices.*
+> **Repo:** [CetusCyber/ZO-phone-prototype](https://github.com/CetusCyber/ZO-phone-prototype)
 
 ---
 
@@ -218,14 +239,37 @@ cargo test --workspace
 
 ---
 
-## 📊 **إحصائيات الميدان — Field Metrics | Feldmetriken**
+## 📊 **الأدلة والثقة — Evidence & Testing | Beweise & Tests**
 
 <div align="center">
 
-![GitHub Stats](https://github-readme-stats.vercel.app/api?username=CetusCyber&show_icons=true&theme=tokyonight&hide_border=true&count_private=true&include_all_commits=true)
-![Top Languages](https://github-readme-stats.vercel.app/api/top-langs/?username=CetusCyber&layout=compact&theme=tokyonight&hide_border=true&langs_count=8)
+| Verification Layer | Status | Details |
+|-------------------|--------|---------|
+| **Unit Tests** | ![Unit Tests](https://img.shields.io/badge/Unit%20Tests-Planned-ffaa00) | `cargo test --workspace` — modular coverage per crate |
+| **Known-Answer Tests (KAT)** | ![KAT](https://img.shields.io/badge/KAT%20Tests-via%20liboqs-00d4aa) | liboqs built-in KAT vectors for all ML-KEM/ML-DSA variants |
+| **Constant-Time Verification** | ![CT](https://img.shields.io/badge/Constant--Time-ctgrind%2Fdudect-ffaa00) | `ctgrind` / `dudect` on critical paths (planned CI) |
+| **Memory Safety** | ![Miri](https://img.shields.io/badge/Miri-Undefined%20Behavior-ffaa00) | `cargo miri test` on safe wrapper (planned) |
+| **CI/CD Pipeline** | ![CI](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-ffaa00) | Planned: build, test, KAT, clippy, fmt, audit on push/PR |
+| **Dependency Audit** | ![Audit](https://img.shields.io/badge/cargo--audit-Security%20Scan-00d4aa) | `cargo audit` integrated in CI (planned) |
+| **Fuzzing** | ![Fuzz](https://img.shields.io/badge/Fuzzing-cargo%20fuzz-ffaa00) | Planned: `cargo fuzz` on parser/decoder entry points |
 
-![Snake Animation](https://raw.githubusercontent.com/CetusCyber/CetusCyber/output/github-contribution-grid-snake.svg)
+</div>
+
+> **ملاحظة:** البنية جاهزة لاختبارات KAT عبر **liboqs** (يوفر متجهات الإجابة المعروفة لجميع متغيرات ML-KEM/ML-DSA). اختبارات الوحدات والـ CI/CD قيد التخطيط للتفعيل عبر GitHub Actions.
+
+---
+
+## 📊 **الأداء والمقاييس — Performance Metrics | Leistungsmetriken**
+
+<div align="center">
+
+| Operation | KeyGen | Encaps/Sign | Decaps/Verify | Platform |
+|-----------|--------|-------------|---------------|----------|
+| **ML-KEM-768 + X25519** | ~0.08 ms | ~0.10 ms | ~0.11 ms | i7-12700H (Nexus) |
+| **ML-DSA-65 + Ed25519** | ~0.28 ms | ~1.18 ms | ~0.28 ms | i7-12700H (Nexus) |
+| **Key Rotation (10 keys)** | — | ~0.5 ms/rotation | — | i7-12700H (Nexus) |
+
+> **ملاحظة:** المقاسات على عقدة **Nexus** (i7-12700H، 20T، 15 GB RAM، Fedora 44). تختلف النتائج حسب العتاد والمنصة.
 
 </div>
 
@@ -248,6 +292,7 @@ cargo test --workspace
 ![liboqs](https://img.shields.io/badge/liboqs-PQC-00d4aa?style=for-the-badge)
 ![PQClean](https://img.shields.io/badge/PQClean-Reference-ff6b35?style=for-the-badge)
 ![Constant-Time](https://img.shields.io/badge/Constant--Time-Crypto-00aa44?style=for-the-badge)
+![No Custom Primitives](https://img.shields.io/badge/No%20Custom%20Primitives-lib%2Foqs%20Only-00d4aa?style=for-the-badge)
 
 ### Infrastructure & Tooling | Infrastruktur & Werkzeuge
 ![Linux](https://img.shields.io/badge/Linux-Kernel-FCC624?style=for-the-badge&logo=linux&logoColor=black)
@@ -270,7 +315,7 @@ cargo test --workspace
 
 | Quarter | Milestone | Status |
 |---------|-----------|--------|
-| **Q3 2025** | CetusPQC v1.0 — Stable API, full test coverage, pkg-config | 🔄 In Progress |
+| **Q3 2025** | CetusPQC v1.0 — Stable API, full test coverage, pkg-config, CI/CD | 🔄 In Progress |
 | **Q4 2025** | Hardware acceleration (AES-NI, NEON, RISC-V Vector) for PQC | 📋 Planned |
 | **Q1 2026** | Formal verification of Hybrid KEM/Sig constant-time properties | 📋 Planned |
 | **Q2 2026** | Distributed key management (threshold signatures, DKG) | 🔬 Research |
@@ -309,28 +354,28 @@ cargo test --workspace
 >
 > ---
 >
-> *من سطر `int main()` الأول إلى نواة تشفير تصمد أمام الحواسيب الكمية —*
-> *من أول سطر `int main()` إلى نواة تشفير تصمد أمام الحواسيب الكمية —*
+> *من سطر `int main()` الأول إلى نواة تشفير تصمد أمام الحواسيب الكمية —*  
+> *From the first `int main()` to a crypto core that stands against quantum computers —*  
 > *Vom ersten `int main()` bis zum krypto-resistenten Kern gegen Quantencomputer —*
 >
-> *كل نظام نبنيه يحمل بصمة: لا تنازلات، لا صناديق سوداء، لا اعتماد على الحظ.*
-> *Every system we build carries a signature: no compromises, no black boxes, no reliance on luck.*
+> *كل نظام نبنيه يحمل بصمة: لا تنازلات، لا صناديق سوداء، لا اعتماد على الحظ.*  
+> *Every system we build carries a signature: no compromises, no black boxes, no reliance on luck.*  
 > *Jedes System, das wir bauen, trägt eine Signatur: keine Kompromisse, keine Black Boxes, kein Vertrauen auf Glück.*
 >
-> **CetusCyber** — **نحن الغواصون في الأعماق. نبني حيث لا يجرؤ غيرنا.**
-> **CetusCyber** — **We are the deep divers. We build where no one else dares.**
+> **CetusCyber** — **نحن الغواصون في الأعماق. نبني حيث لا يجرؤ غيرنا.**  
+> **CetusCyber** — **We are the deep divers. We build where no one else dares.**  
 > **CetusCyber** — **Wir sind die Tieftaucher. Wir bauen, wo sich sonst niemand hinwagt.**
 >
 > ---
 >
 > ![Footer](https://img.shields.io/badge/Built_with-Passion_%26_Precision-00d4aa?style=for-the-badge)
 > ![License](https://img.shields.io/badge/License-MIT%20%7C%20Apache--2.0-ff6b35?style=for-the-badge)
-> ![Status](https://img.shields.io/badge/Status-Active_Development-00aa44?style=for-the-badge)
+> ![Status](https://img.shields.io/badge/Status-Active_Research%20%26%20Development-00aa44?style=for-the-badge)
 
 </div>
 
 ---
 
 <div align="center">
-<sub>Last updated: 2026-08-03 • Generated with precision • <a href="https://github.com/CetusCyber/CetusCyber">CetusPQC Core Repository</a></sub>
+<sub>Last updated: 2026-08-03 • Generated with precision • <a href="https://github.com/CetusCyber/CetusCyber">CetusCyber/CetusCyber</a></sub>
 </div>
