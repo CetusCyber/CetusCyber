@@ -1,0 +1,12 @@
+[package]
+name = "cetuspqccore"
+version = "0.1.0"
+edition = "2021"
+description = "Safe Rust wrapper for cetuspqccore C library"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/cetuspqccore/cetuspqccore"
+
+[dependencies]
+cetuspqccore-sys = { path = "../cetuspqccore-sys" }
+thiserror = "1.0"
+libc = "0.2"

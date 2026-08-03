@@ -1,0 +1,18 @@
+[package]
+name = "cetuspqccore-sys"
+version = "0.1.0"
+edition = "2021"
+description = "Raw FFI bindings for cetuspqccore C library"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/cetuspqccore/cetuspqccore"
+
+[build-dependencies]
+bindgen = "0.69"
+
+[dependencies]
+libc = "0.2"
+cty = "0.2"
+
+[lib]
+name = "cetuspqccore_sys"
+crate-type = ["rlib", "staticlib", "cdylib"]

@@ -1,0 +1,20 @@
+# Rust Cargo artifacts
+/target/**
+**/*.rs.bk
+
+# C compiled objects and static libraries
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+
+# IDE and Editor configs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS specific files
+.DS_Store
+Thumbs.db

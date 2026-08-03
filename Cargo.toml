@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "cetuspqccore-sys",
+    "cetuspqccore",
+]
+resolver = "2"
