@@ -358,17 +358,11 @@ cargo test --workspace
 >
 > *من سطر `int main()` الأول إلى نواة تشفير تصمد أمام الحواسيب الكمية —*  
 > *From the first `int main()` to a crypto core that stands against quantum computers —*  
-> *Vom ersten `int main()` bis zum krypto-resistenten Kern gegen Quantencomputer —*
->
-> *كل نظام نبنيه يحمل بصمة: لا تنازلات، لا صناديق سوداء، لا اعتماد على الحظ.*  
-> *Every system we build carries a signature: no compromises, no black boxes, no reliance on luck.*  
-> *Jedes System, das wir bauen, trägt eine Signatur: keine Kompromisse, keine Black Boxes, kein Vertrauen auf Glück.*
->
+> *Vom ersten `int main()` bis zum krypto-resistenten Kern gegen Quantencomputer —*  
+
 > **CetusCyber** — **نحن الغواصون في الأعماق. نبني حيث لا يجرؤ غيرنا.**  
 > **CetusCyber** — **We are the deep divers. We build where no one else dares.**  
 > **CetusCyber** — **Wir sind die Tieftaucher. Wir bauen, wo sich sonst niemand hinwagt.**
->
-> ---
 >
 > ![Footer](https://img.shields.io/badge/Built_with-Passion_%26_Precision-00d4aa?style=for-the-badge)
 > ![License](https://img.shields.io/badge/License-MIT%20%7C%20Apache--2.0-ff6b35?style=for-the-badge)
