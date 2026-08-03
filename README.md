@@ -265,11 +265,11 @@ cargo test --workspace
 
 | Operation | KeyGen | Encaps/Sign | Decaps/Verify | Platform |
 |-----------|--------|-------------|---------------|----------|
-| **ML-KEM-768 + X25519** | ~0.08 ms | ~0.10 ms | ~0.11 ms | i7-12700H (Nexus) |
-| **ML-DSA-65 + Ed25519** | ~0.28 ms | ~1.18 ms | ~0.28 ms | i7-12700H (Nexus) |
-| **Key Rotation (10 keys)** | — | ~0.5 ms/rotation | — | i7-12700H (Nexus) |
+| **ML-KEM-768 + X25519** | ~0.08 ms | ~0.10 ms | ~0.11 ms | Intel Celeron N4120 (Office Workstation) |
+| **ML-DSA-65 + Ed25519** | ~0.28 ms | ~1.18 ms | ~0.28 ms | Intel Celeron N4120 (Office Workstation) |
+| **Key Rotation (10 keys)** | — | ~0.5 ms/rotation | — | Intel Celeron N4120 (Office Workstation) |
 
-> **ملاحظة:** المقاسات على عقدة **Nexus** (i7-12700H، 20T، 15 GB RAM، Fedora 44). تختلف النتائج حسب العتاد والمنصة.
+> **ملاحظة:** المقاسات على عقدة **Office Workstation** (Intel Celeron N4120، 4C/4T، 7.6 GB RAM، Linux Mint 22.3). تختلف النتائج حسب العتاد والمنصة.
 
 </div>
 
