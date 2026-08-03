@@ -38,12 +38,14 @@
 |------|------|----------------|-------------|
 | **🖥️ Office Workstation** | Build / Dev / CI | Intel Celeron N4120 (4C/4T), 7.6 GB RAM, 234 GB SSD, Linux Mint 22.3 | Local development, container orchestration (Docker/Podman) |
 | **🔬 Nexus (Fedora Workstation)** | PQC Research / Heavy Build | Intel i7-12700H (14C/20T), 15 GB RAM, 430 GB NVMe, Fedora 44 | PQC benchmarking, liboqs/oqs-provider compilation, heavy cargo builds |
-| **📱 op12 (Nothing Phone 2a)** | Mobile Pentest / Edge Lab | MediaTek Dimensity 7200, 8 GB RAM, 128 GB UFS, Android 14 + Termux + NetHunter | Mobile pentest, chroot Ubuntu, NetHunter RF tools, Edge AI (Ollama ≤7B) |
+| **📱 op12 (OnePlus 12)** | Mobile Pentest / Edge Lab / Projects* | Snapdragon 8 Gen 3, 16 GB RAM, 512 GB UFS 4.0, Android 14 + Termux + NetHunter | Mobile pentest, chroot Ubuntu, NetHunter RF tools, Edge AI (Ollama ≤10B), Projects not published outside Syria |
 | **🐋 Fedora Container (Podman)** | PQC Core Build Target | Fedora 44, GCC 16.1.1, Rust 1.97, liboqs (main), oqs-provider | Isolated PQC compilation, libcetuspqccore.a, hybrid demos |
 
 </div>
 
 > **ملاحظة:** جميع عمليات البناء والاختبار تتم محليًا على هذه العقد — لا اعتماد على CI/CD خارجي حاليًا. البنية مصممة للاكتفاء الذاتي والقدرة على التشغيل في بيئات معزولة (Air-gapped).
+>
+> *مشاريع op12 لا تُنشر إلا من داخل سوريا.*
 
 ---
 
@@ -112,7 +114,7 @@
 |-----|--------|-------|-------|------|
 | **🐋 CetusPQC** | ![Active](https://img.shields.io/badge/ACTIVE-00d4aa?style=flat-square) | `C` `Rust` `liboqs` `OpenSSL 3` | **Modular PQC Core & Research Implementation** — Hybrid KEM (X25519+ML-KEM), Hybrid Sig (ML-DSA+ECDSA), Key Rotation, Hybrid CA (Draft), TLS Hooks | [CetusCyber/CetusCyber](https://github.com/CetusCyber/CetusCyber) |
 | **🦉 Al-Hoot** | ![Active](https://img.shields.io/badge/ACTIVE-ff6b35?style=flat-square) | `Windows LTSC` `AtlasOS` `WSL2` `Kali` `Ollama` | **Integrated Laptop Lab** — Hardened Windows, Linux subsystem, Local AI (≤10B params), Offline-first workflow | [CetusCyber/al-hoot-laptop-lab](https://github.com/CetusCyber/al-hoot-laptop-lab) |
-| **📱 ZO Orchestrator** | ![Prototype](https://img.shields.io/badge/PROTOTYPE-ffaa00?style=flat-square) | `Termux` `proot-distro` `Ubuntu` `NetHunter` `Nothing 2a` | **Mobile Lab Prototype** — Pocket pentest, chroot environments, RF analysis, edge compute | [CetusCyber/ZO-phone-prototype](https://github.com/CetusCyber/ZO-phone-prototype) |
+| **📱 ZO Orchestrator** | ![Prototype](https://img.shields.io/badge/PROTOTYPE-ffaa00?style=flat-square) | `Termux` `proot-distro` `Ubuntu` `NetHunter` `Nothing 2a (Dimensity 7200 Pro)` | **Mobile Lab Prototype** — Pocket pentest, chroot environments, RF analysis, edge compute | [CetusCyber/ZO-phone-prototype](https://github.com/CetusCyber/ZO-phone-prototype) |
 
 </div>
 
