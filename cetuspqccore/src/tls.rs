@@ -2,7 +2,7 @@
 // TLS safe wrapper
 
 use crate::common::*;
-use crate::sys::*;
+use cetuspqccore_sys::*;
 
 /// TLS profile types
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Default)]

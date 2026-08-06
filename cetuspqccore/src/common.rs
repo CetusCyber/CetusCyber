@@ -4,7 +4,7 @@
 //! Common re-exports and type definitions to avoid duplication across modules.
 
 pub use crate::error::{CetusError, Result};
-pub use crate::sys::cetus_result_t;
+pub use cetuspqccore_sys::cetus_result_t;
 pub use std::ffi::{CStr, CString, c_void};
 pub use std::os::raw::c_int;
 pub use std::ptr::NonNull;

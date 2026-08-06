@@ -2,7 +2,7 @@
 // Hybrid Signature safe wrapper
 
 use crate::common::*;
-use crate::sys::*;
+use cetuspqccore_sys::*;
 
 /// Hybrid Signature algorithms
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Default)]

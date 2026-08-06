@@ -2,7 +2,7 @@
 // Hybrid CA safe wrapper
 
 use crate::common::*;
-use crate::sys::*;
+use cetuspqccore_sys::*;
 
 /// CA configuration
 #[derive(Debug, Clone, PartialEq, Eq)]

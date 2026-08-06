@@ -2,7 +2,7 @@
 // Hybrid KEM safe wrapper
 
 use crate::common::*;
-use crate::sys::*;
+use cetuspqccore_sys::*;
 
 /// Hybrid KEM algorithms
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Default)]

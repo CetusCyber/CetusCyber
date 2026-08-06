@@ -2,7 +2,7 @@
 // Key Manager and Rotation safe wrapper
 
 use crate::common::*;
-use crate::sys::*;
+use cetuspqccore_sys::*;
 
 /// Key rotation configuration
 #[derive(Debug, Clone, PartialEq, Eq)]

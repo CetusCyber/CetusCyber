@@ -2,7 +2,7 @@
 // Logging safe wrapper
 
 use crate::common::*;
-use crate::sys::*;
+use cetuspqccore_sys::*;
 
 /// Initialize logging
 pub fn init_logging() -> Result<()> {
