@@ -239,6 +239,22 @@ cargo test --workspace
 </tr>
 </table>
 
+### ✅ **إحصائيات المشروع — Project Status**
+
+| Metric | Value |
+|--------|-------|
+| **Build** | `cargo build --release` ✅ |
+| **Tests** | `cargo test --workspace` ✅ **7/7 PASS** |
+| **C Library** | 8 headers · 7 sources · 27+ symbols |
+| **Rust FFI** | `cetuspqccore-sys` (rlib + staticlib + cdylib) |
+| **Safe Wrapper** | `cetuspqccore` (8 modules, 159 KB rlib) |
+| **Last Commit** | `c3b156b` — FFI fixes + unit tests |
+| **License** | MIT OR Apache-2.0 |
+
+**الاختبارات (7/7):** `test_version` ✅ · `test_init_succeeds` ✅ · `test_hybrid_kem_roundtrip` (ML-KEM-768+X25519) ✅ · `test_hybrid_sig_roundtrip` (ML-DSA-65+Ed25519) ✅ · `test_key_manager` ✅ · `test_hybrid_ca` (ML-DSA-65+ECDSA-P256) ✅ · `test_tls_self_test` ✅
+
+
+
 ---
 
 ## 📊 **الأدلة والثقة — Evidence & Testing | Beweise & Tests**
