@@ -50,6 +50,7 @@ int cetus_ca_init(const cetus_ca_config_t* config, cetus_ca_t** out_ca);
 int cetus_ca_free(cetus_ca_t* ca);
 
 int cetus_ca_issue_cert(cetus_ca_t* ca, const char* cn, const char* ou, int validity_days, void** out_cert);
+int cetus_ca_free_cert(void* cert);
 int cetus_ca_verify_cert(cetus_ca_t* ca, void* cert);
 int cetus_ca_revoke_cert(cetus_ca_t* ca, int serial);
 int cetus_ca_get_cert(cetus_ca_t* ca, int serial, void** out_cert);
