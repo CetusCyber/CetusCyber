@@ -36,9 +36,9 @@
 
 | Node | Role | Specifications | Environment |
 |------|------|----------------|-------------|
-| **🖥️ Office Workstation** | Build / Dev / CI | Intel Celeron N4120 (4C/4T), 7.6 GB RAM, 234 GB SSD, Linux Mint 22.3 | Local development, container orchestration (Docker/Podman) |
-| **🔬 Nexus (Fedora Workstation)** | PQC Research / Heavy Build *on Al-Hoot device* | Intel i7-12700H (14C/20T), 15 GB RAM, 430 GB NVMe, Fedora 44 | PQC benchmarking, liboqs/oqs-provider compilation, heavy cargo builds — *Deep research areas tested, publication Syria-only* |
-| **📱 op12 (OnePlus 12)** | Mobile Pentest / Edge Lab / Projects* | Snapdragon 8 Gen 3, 16 GB RAM, 512 GB UFS 4.0, Android 14 + Termux + NetHunter | Mobile pentest, chroot Ubuntu, NetHunter RF tools, Edge AI (Ollama ≤10B), Projects not published outside Syria |
+| **🖥️ Office Workstation** | Build / Dev / CI | Entry-level x86-64 (4C/4T), 8 GB RAM, SSD, Linux (Mint) | Local development, container orchestration (Docker/Podman) |
+| **🔬 Nexus (Fedora Workstation)** | PQC Research / Heavy Build *on Al-Hoot device* | Performance-class laptop (14C/20T), 16 GB RAM, NVMe, Fedora | PQC benchmarking, liboqs/oqs-provider compilation, heavy cargo builds — *Deep research areas tested, publication Syria-only* |
+| **📱 op12 (OnePlus 12)** | Mobile Pentest / Edge Lab / Projects* | Flagship-class mobile SoC (2024), 16 GB RAM, Android + Termux + NetHunter | Mobile pentest, chroot Ubuntu, NetHunter RF tools, Edge AI (Ollama ≤10B), Projects not published outside Syria |
 | **🐋 Fedora Container (Podman)** | PQC Core Build Target | Fedora 44, GCC 16.1.1, Rust 1.97, liboqs (main), oqs-provider | Isolated PQC compilation, libcetuspqccore.a, hybrid demos |
 
 </div>
@@ -114,7 +114,7 @@
 |-----|--------|-------|-------|------|
 | **🐋 CetusPQC** | ![Active](https://img.shields.io/badge/ACTIVE-00d4aa?style=flat-square) | `C` `Rust` `liboqs` `OpenSSL 3` | **Modular PQC Core & Research Implementation** — Hybrid KEM (X25519+ML-KEM), Hybrid Sig (ML-DSA+ECDSA), Key Rotation, Hybrid CA (Draft), TLS Hooks | [CetusCyber/CetusCyber](https://github.com/CetusCyber/CetusCyber) |
 | **🦉 Al-Hoot** | ![Active](https://img.shields.io/badge/ACTIVE-ff6b35?style=flat-square) | `Windows LTSC` `AtlasOS` `WSL2` `Kali` `Ollama` | **Integrated Laptop Lab** — Hardened Windows, Linux subsystem, Local AI (≤10B params), Offline-first workflow — *Deep research areas tested, publication Syria-only* | [CetusCyber/al-hoot-laptop-lab](https://github.com/CetusCyber/al-hoot-laptop-lab) |
-| **📱 ZO Orchestrator** | ![Prototype](https://img.shields.io/badge/PROTOTYPE-ffaa00?style=flat-square) | `Termux` `proot-distro` `Ubuntu` `NetHunter` `Nothing 2a (Dimensity 7200 Pro)` | **Mobile Lab Prototype** — Pocket pentest, chroot environments, RF analysis, edge compute | [CetusCyber/ZO-phone-prototype](https://github.com/CetusCyber/ZO-phone-prototype) |
+| **📱 ZO Orchestrator** | ![Prototype](https://img.shields.io/badge/PROTOTYPE-ffaa00?style=flat-square) | `Termux` `proot-distro` `Ubuntu` `NetHunter` | **Mobile Lab Prototype** — Pocket pentest, chroot environments, RF analysis, edge compute | [CetusCyber/ZO-phone-prototype](https://github.com/CetusCyber/ZO-phone-prototype) |
 
 </div>
 
@@ -283,11 +283,11 @@ cargo test --workspace
 
 | Operation | KeyGen | Encaps/Sign | Decaps/Verify | Platform |
 |-----------|--------|-------------|---------------|----------|
-| **ML-KEM-768 + X25519** | ~0.08 ms | ~0.10 ms | ~0.11 ms | Intel Celeron N4120 (Office Workstation) |
-| **ML-DSA-65 + Ed25519** | ~0.28 ms | ~1.18 ms | ~0.28 ms | Intel Celeron N4120 (Office Workstation) |
-| **Key Rotation (10 keys)** | — | ~0.5 ms/rotation | — | Intel Celeron N4120 (Office Workstation) |
+| **ML-KEM-768 + X25519** | ~0.08 ms | ~0.10 ms | ~0.11 ms | Entry-level x86-64 (Office Workstation) |
+| **ML-DSA-65 + Ed25519** | ~0.28 ms | ~1.18 ms | ~0.28 ms | Entry-level x86-64 (Office Workstation) |
+| **Key Rotation (10 keys)** | — | ~0.5 ms/rotation | — | Entry-level x86-64 (Office Workstation) |
 
-> **ملاحظة:** المقاسات على عقدة **Office Workstation** (Intel Celeron N4120، 4C/4T، 7.6 GB RAM، Linux Mint 22.3). تختلف النتائج حسب العتاد والمنصة.
+> **ملاحظة:** المقاسات على عقدة **Office Workstation** (entry-level x86-64، 4C/4T، 8 GB RAM، Linux Mint). تختلف النتائج حسب العتاد والمنصة.
 
 </div>
 
